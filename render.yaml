@@ -26,6 +26,8 @@ services:
         sync: false
       - key: GDRIVE_OAUTH_TOKEN_JSON
         sync: false
+      - key: GDRIVE_OAUTH_CLIENT_JSON
+        sync: false
       - key: WEBAPP_ADMIN_EMAIL
         sync: false
       - key: WEBAPP_ADMIN_PASSWORD
