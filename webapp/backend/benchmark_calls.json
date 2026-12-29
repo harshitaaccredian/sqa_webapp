@@ -1,0 +1,136 @@
+{
+  "version": "1.0",
+  "benchmark_ids": [
+    "ee51cc30-15bf-4494-9cbb-4d4ee6f70d24"
+  ],
+  "calls": [
+    {
+      "label": "Benchmark 1",
+      "id": "ee51cc30-15bf-4494-9cbb-4d4ee6f70d24",
+      "pipeline_id": "ee51cc30-15bf-4494-9cbb-4d4ee6f70d24",
+      "rep_name": "Vandana Bhatt",
+      "course_name": "Chief Executive Officer Program (The CEO Program)",
+      "call_date": "2026-12-23",
+      "call_type": "full_pitch",
+      "trust_stage": "i_ll_decide",
+      "methodology_score": 35.6,
+      "methodology_pct": 59.3,
+      "compliance_score": 38.0,
+      "rep_talk_ratio_pct": 75.0,
+      "duration_seconds": 1766,
+      "highest_severity": "L1",
+      "pillars": [
+        {
+          "pillar": "Customer Profiling & Rapport",
+          "score_pct": 70.0
+        },
+        {
+          "pillar": "Need Identification",
+          "score_pct": 70.0
+        },
+        {
+          "pillar": "Value Articulation",
+          "score_pct": 70.0
+        },
+        {
+          "pillar": "Closing & Next Steps",
+          "score_pct": 35.0
+        },
+        {
+          "pillar": "Trust Building",
+          "score_pct": 100.0
+        }
+      ],
+      "executive_synthesis": "A full pitch to an experienced finance director and founder that successfully secured a screening interview. The rep did an excellent job mapping the program's pillars directly to the customer's stated need for negotiation and cross-functional skills, which drove strong buy-in. However, the rep tended to deliver long, unbroken explanations and spoke past the price reveal, which could have derailed the commercial discussion if the customer had been more price-sensitive.",
+      "incidents": [
+        {
+          "severity": "L1",
+          "category": "USPs & Rankings — USPs stated correctly",
+          "timestamp": "22:59",
+          "violation_basis": "",
+          "transcript_quote": "optional three days of global executive immersion in Dubai, which comes with additional cost of 45,000 plus GST."
+        }
+      ],
+      "chapter_scores": [
+        {
+          "chapter": "1. Customer Profiling & Rapport (Chapter 5)",
+          "score_pct": 70
+        },
+        {
+          "chapter": "2. Need Identification (Chapter 6)",
+          "score_pct": 70
+        },
+        {
+          "chapter": "3. Vision Setting (Chapter 7)",
+          "score_pct": 70
+        },
+        {
+          "chapter": "4. Program Mapping (Chapter 8)",
+          "score_pct": 70
+        },
+        {
+          "chapter": "5. Fee Discussion & Urgency (Chapter 9)",
+          "score_pct": 35
+        }
+      ],
+      "behavioural_metrics": [
+        {
+          "metric": "behavioural penalties",
+          "deduction": 5.0,
+          "note": "Final chapter total Contribution to composite 74 35.6 / 60 Behavioural Metrics Counted from the tran"
+        },
+        {
+          "metric": "Filled the silence",
+          "deduction": 2.0,
+          "note": "Spoke 46 words in the 15s after stating the fee (Rule of Three: state, ask, stop)"
+        }
+      ],
+      "missed_opportunities": [
+        {
+          "timestamp": "00:03:19",
+          "note": "Customer shared she started working very early after tenth grade, and the rep just asked for total years of experience: \"Mhmm. So altogether, how many years of experience you carry?\""
+        },
+        {
+          "timestamp": "00:08:26",
+          "note": "Customer expressed uncertainty about her skill gaps, and the rep immediately started explaining CXO roles: \"I get it. And that is something which I'll also help you with. But before that, I'll quickly just give you a brief idea...\""
+        },
+        {
+          "timestamp": "00:14:12",
+          "note": "Customer agreed strongly with the first point, and the rep immediately moved to the next point without exploring it: \"Perfect. Then the second skill will be your cross functional skill.\""
+        },
+        {
+          "timestamp": "00:19:48",
+          "note": "Rep asked a generic alignment question at the end of the curriculum: \"Now I want to understand if this curriculum is aligned with your career goals that we discussed initially.\""
+        },
+        {
+          "timestamp": "00:24:19",
+          "note": "Rep stated the fee and immediately listed inclusions: \"It's just 3.5 lakhs plus GST, which includes your program fees, your live lectures from top IIM faculty, executive alumni status.\""
+        }
+      ],
+      "top_strength": "Tying program features back to the customer's specific words (e.g., negotiation and storytelling) during the curriculum walkthrough at 00:17:26.",
+      "highest_leverage_fix": "Pausing after stating the fee to let the customer process the investment (Chapter 9). Next 10 calls The 10-Conversation Challenge: State the price, ask 'Is this within your budget?', and count to five in your head before speaking again.",
+      "customer_profile": {
+        "professional_context": "Director of Finance and Administration for 15-18 years; recently founded a receivable management company (Scalehatch) with a team of 10-12 people.",
+        "financial_baseline": "Current CTC is 22 LPA; aiming for 75 LPA in the next 4-5 years.",
+        "objection_handling": "(27:54) The customer had no major objections and was receptive to the pitch, agreeing to schedule the screening interview. The “drop” reason N/A - The call ended positively with a scheduled interview slot."
+      },
+      "why_answers": [
+        "Why Change? [ANSWERED] Customer wants to be fully qualified to act as CEO for her newly founded company.",
+        "Why Now? [UNANSWERED] No specific urgency was established for",
+        "why she needs to upskill this month versus next year. Why Accredian? [ANSWERED] Customer specifically noted she needs a reputed institution like IIM to meet experienced peers."
+      ],
+      "transcript_metrics": {
+        "total_words": 4935,
+        "rep_words": 3699,
+        "rep_talk_ratio_pct": 75.0,
+        "discovery_talk_ratio_pct": 69.7,
+        "longest_rep_stretch_sec": 101,
+        "words_in_15s_after_fee": 0,
+        "fee_timestamp": "22:43",
+        "fee_timestamp_sec": 1363,
+        "duration_sec": 1766
+      },
+      "transcript_vtt": "WEBVTT\n\n00:00:00.000 --> 00:00:04.000\n[CUSTOMER]: If you record your name and reason for calling, I'll see if this person is available.\n\n00:00:04.000 --> 00:00:06.000\n[SALES_REP]: Hi, Bindu.This is Vandana.\n\n00:00:11.000 --> 00:00:12.000\n[CUSTOMER]: Thanks.Please.\n\n00:00:14.000 --> 00:00:14.000\n[SALES_REP]: Hello?\n\n00:00:14.000 --> 00:00:15.000\n[SPEAKER_Bindu]: Hello?\n\n00:00:15.000 --> 00:00:24.000\n[SALES_REP]: Hi.Is this Bindu?Yeah.Bindu, this is Vandana from Accredian have received your application for IIM Visakhapatnam Patnam, chief executive officer program.\n\n00:00:24.000 --> 00:00:24.000\n[SPEAKER_Bindu]: How are\n\n00:00:24.000 --> 00:00:25.000\n[SALES_REP]: you doing today?\n\n00:00:26.000 --> 00:00:28.000\n[SPEAKER_Bindu]: I'm doing good.Thank you for the call.\n\n00:00:28.000 --> 00:00:38.000\n[SALES_REP]: Perfect, Bandhu.So, basically, I'm giving you a call to help you with the program integrities.But before I tell you more about this program, I wanted to understand more about your profile.So could you share a bit about your current role, like, where you're working?What's your designation?\n\n00:00:40.000 --> 00:00:48.000\n[SPEAKER_Bindu]: I have been working as a director of finance and administration since last fifteen to eighteen years now.\n\n00:00:48.000 --> 00:00:49.000\n[SALES_REP]: Mhmm.\n\n00:00:50.000 --> 00:00:56.000\n[SPEAKER_Bindu]: Now recently, I've started my own company that manages receivables for the startup and found...New founders.\n\n00:00:56.000 --> 00:01:02.000\n[SALES_REP]: Mhmm.Oh, wow.Perfect.So for how long you're, you know, working as founder right now?\n\n00:01:04.000 --> 00:01:08.000\n[SPEAKER_Bindu]: As a founder, I'm...I've just started, like, six months to one year.\n\n00:01:08.000 --> 00:01:21.000\n[SALES_REP]: Oh, wow.Congratulations, Bindu, for this, you know, achievement of yours.And I wanted to understand a bit about your organization as well, like, what it is all about, how many people works there.Like, know, a bit about your organization.\n\n00:01:22.000 --> 00:01:34.000\n[SPEAKER_Bindu]: So it is a receivable management company.So we take up company's outstanding receivables and work with the clients and get the money for the clients for their\n\n00:01:34.000 --> 00:01:35.000\n[SALES_REP]: Mhmm.\n\n00:01:35.000 --> 00:01:44.000\n[SPEAKER_Bindu]: Day to day operations.Mhmm.We started off with two people.Now we are about 10 to 12.Oh, wow.\n\n00:01:44.000 --> 00:01:48.000\n[SPEAKER_Bindu]: So we all work from different places.We don't have a physical office.\n\n00:01:48.000 --> 00:01:49.000\n[SALES_REP]: Mhmm.\n\n00:01:49.000 --> 00:02:01.000\n[SPEAKER_Bindu]: So we'll take up the project, and we all discuss.I'm just I'm just the founder for the sake.Mhmm.Because I found the company, but we all are equally part of the work.Mhmm.\n\n00:02:02.000 --> 00:02:14.000\n[SPEAKER_Bindu]: Understood.Understood.Perfect.So I'm trying to, you know, bring in all the Mhmm.Women who are in their 40, 40 who have, you know, maturity to talk to Mhmm.\n\n00:02:14.000 --> 00:02:20.000\n[SPEAKER_Bindu]: People and convince them to pay the outstanding Mhmm.Receivables.\n\n00:02:20.000 --> 00:02:32.000\n[SALES_REP]: Got it.Got it.Perfect.So I want to have a bit clarity on this thing.You are currently working as a founder, but are you also working, like, you know, apart from that, like, as a director of finance, which you mentioned initially?\n\n00:02:33.000 --> 00:02:36.000\n[SPEAKER_Bindu]: Yeah.That's going on.Gotcha.Gotcha.I'm part of that too.\n\n00:02:36.000 --> 00:02:36.000\n[SPEAKER_Bindu]: Perfect.\n\n00:02:37.000 --> 00:02:42.000\n[SALES_REP]: Perfect.So what are your main responsibilities in this director of finance role?\n\n00:02:44.000 --> 00:02:58.000\n[SPEAKER_Bindu]: We have a software development company registered in in The US.Alright.So I work with auditors, IRS, and day to day operations, financial needs, salaries Mhmm.Contracts, and so on.Mhmm.\n\n00:02:58.000 --> 00:03:10.000\n[SALES_REP]: Understood.Understood.And just to get a sense of your overall journey as well, like you mentioned, you have fifteen, eighteen years of total experience.Correct?For how long you're working as a director of finance now?\n\n00:03:11.000 --> 00:03:19.000\n[SPEAKER_Bindu]: As a director of finance, I have been working since 2012.Oh.Alright.So that's the experience I was talking about.Before that, I started working very early.\n\n00:03:19.000 --> 00:03:21.000\n[SPEAKER_Bindu]: I started working after my tenth.\n\n00:03:21.000 --> 00:03:25.000\n[SALES_REP]: Mhmm.So altogether, how many years of experience you carry?\n\n00:03:25.000 --> 00:03:30.000\n[SPEAKER_Bindu]: Oh my god.That's very long.Like, twenty four years.\n\n00:03:30.000 --> 00:03:34.000\n[SALES_REP]: Oh, wow.Perfect.Perfect, Bandhu.And could you share\n\n00:03:34.000 --> 00:03:37.000\n[SPEAKER_Bindu]: because I have it only for twenty years maybe.Yeah.\n\n00:03:37.000 --> 00:03:44.000\n[SALES_REP]: Alright.Alright.Understood.And finally, if you could also help me with your highest educational qualification, just so I understand your academic background.\n\n00:03:44.000 --> 00:03:51.000\n[SPEAKER_Bindu]: Just completed my MBA with Amity.Mhmm.I'm waiting for results.Mhmm.Alright.\n\n00:03:52.000 --> 00:03:54.000\n[SPEAKER_Bindu]: Yeah.That's my highest qualification.Alright.\n\n00:03:54.000 --> 00:04:08.000\n[SALES_REP]: Understood.So, Bindu, thank you so much for sharing your profile with me.Now that I understand your profile, I would like to understand a bit about your goals and aspirations a little more deeply.So if you can help me understand what brings you to this?I'm IIM Visakhapatnam CEO program.\n\n00:04:08.000 --> 00:04:09.000\n[SALES_REP]: That would be great.\n\n00:04:10.000 --> 00:04:16.000\n[SPEAKER_Bindu]: I'm I'm actually looking for CXO program.Mhmm.It's it has to be involved in all\n\n00:04:16.000 --> 00:04:17.000\n[SALES_REP]: of it.But CEO\n\n00:04:17.000 --> 00:04:23.000\n[SPEAKER_Bindu]: is like...Because I have started a company.Mhmm.And I have been on director role for a very long time.Mhmm.\n\n00:04:23.000 --> 00:04:35.000\n[SPEAKER_Bindu]: So this is mostly to satisfy my own qualification requirement for the position.Mhmm.I need to be...I want to be qualified for Mhmm.To be a CEO of a company.\n\n00:04:35.000 --> 00:04:43.000\n[SPEAKER_Bindu]: Alright.The company which I have just created, when it grows to a certain extent, I should be qualified to be in that position.\n\n00:04:43.000 --> 00:05:05.000\n[SALES_REP]: Absolutely.Absolutely.Alright.So what's your vision for next five years down the lane if I talk about you are purely looking into this, you know, founder role wherein you are you are going to work as a CXO as well moving ahead, or you are also looking forward to this different, like, wherein you are currently working director of finance.So what is your vision for next five years down the lane?\n\n00:05:08.000 --> 00:05:16.000\n[SPEAKER_Bindu]: Okay.And that's like...See, I think that's a very old question.It it it doesn't...I...\n\n00:05:16.000 --> 00:05:32.000\n[SPEAKER_Bindu]: If I have to give you a generic answer, I can tell you that my goal is to grow a certain turnover.But that's not my vision.I I have come across many women recently Mhmm.Who in their forties, they have no idea what to do in...You know?\n\n00:05:32.000 --> 00:05:57.000\n[SPEAKER_Bindu]: Until now, they have been taking care of the family and children and all that.So I am trying to focus on bringing them to something other than being in people who have completed their engineering and started accountancy and so on Mhmm.In a very good position.But they end up being at home, and they are thinking about opening a boutique or Mhmm.Something like that.\n\n00:05:57.000 --> 00:05:57.000\n[SALES_REP]: Mhmm.\n\n00:05:57.000 --> 00:06:11.000\n[SPEAKER_Bindu]: They're more capable of that than doing that.So I'm trying to bring all of these people into a team and utilize their skills at its best.Wow.So that's why Yeah.Yeah.\n\n00:06:11.000 --> 00:06:21.000\n[SPEAKER_Bindu]: It's...I'm not doing it just as a as a social service.Mhmm.It's more like having the right people in the team.I have been working with youngsters for a very long time.\n\n00:06:21.000 --> 00:06:35.000\n[SPEAKER_Bindu]: Correct.So now I'm I'm actually not sure if I can work with their youngster anymore.So I'm trying to build a team who are like me Mhmm.Who who needs guidance and who needs reason, purpose for\n\n00:06:35.000 --> 00:06:44.000\n[SALES_REP]: Wow.That's really great cause that, you know, you are working for.But let's say if I talk about in terms of, you know, roles or designations that you are targeting.Right?Mhmm.\n\n00:06:44.000 --> 00:06:59.000\n[SALES_REP]: So what exactly you're targeting?The CXO track.Now moving ahead in both the cases, like, in this director of finance as well, you have already...You know, you are having more than two records of experience, so you are quite eligible for the CXO track in this.And as well as, like, the company that you have just founded.\n\n00:06:59.000 --> 00:07:06.000\n[SALES_REP]: Right?So in that scenario, also, you'll be working as a CXO.So is this your, you know, vision in terms of designations or roles, or is there something else?\n\n00:07:08.000 --> 00:07:18.000\n[SPEAKER_Bindu]: See, designation is just a designation.It has nothing to do with how company grows.Mhmm.It can be a CXO role, and the company is not doing well is, like, doesn't make any sense.\n\n00:07:18.000 --> 00:07:19.000\n[SALES_REP]: Correct.Correct.Like I said, it\n\n00:07:19.000 --> 00:07:23.000\n[SPEAKER_Bindu]: is not for what I'm doing.It is for myself.To...If I am hiring somebody\n\n00:07:23.000 --> 00:07:24.000\n[SALES_REP]: Alright.\n\n00:07:24.000 --> 00:07:31.000\n[SPEAKER_Bindu]: I will be hiring somebody with such a ability.Right?Mhmm.So I'm preparing...I'm I'm making sure I'm also in the same position.\n\n00:07:31.000 --> 00:07:40.000\n[SPEAKER_Bindu]: Alright.I'm also...So when when I'm building a team, I will have about other other CXOs as well Mhmm.Correct.In in my company.\n\n00:07:40.000 --> 00:07:46.000\n[SPEAKER_Bindu]: Right?Mhmm.In in the company I have just created.Correct.So I should be able to know what I should be expecting from them.\n\n00:07:46.000 --> 00:07:48.000\n[SPEAKER_Bindu]: Mhmm.That is also the reason.\n\n00:07:48.000 --> 00:07:48.000\n[SALES_REP]: Correct.\n\n00:07:48.000 --> 00:07:55.000\n[SPEAKER_Bindu]: Correct.This is not to be in papers or not for certifications.Mhmm.It is only for my understanding how the whole thing works.\n\n00:07:55.000 --> 00:08:04.000\n[SALES_REP]: Alright.Perfect.So I I got this brief understanding that you are looking forward to more of the upskilling part, not specific to any, you know Yes.Yes.Designation.\n\n00:08:04.000 --> 00:08:18.000\n[SALES_REP]: Perfect.Yeah.So, Bindu, I'll be very honest because moving ahead, if you are, you know, working with other CXOs, let's say you yourself is a CXO as well.Right?There are so many responsibilities which will be quite different than what you are, you know, doing right now.\n\n00:08:18.000 --> 00:08:25.000\n[SALES_REP]: So what are the skill sets that you have identified that you need to work upon?Like, you were mentioning, right, upskilling.So what exactly the skill sets?\n\n00:08:26.000 --> 00:08:34.000\n[SPEAKER_Bindu]: That's what I need to explore.I am I'm...I really...I thought all of these years, I thought IIM Lucknow what I'm doing.\n\n00:08:34.000 --> 00:08:53.000\n[SPEAKER_Bindu]: Mhmm.But recently, I have figured out that I need to be under reputed institution like yours or I am or IIM B, IIM K.Mhmm.Only then I will be able to meet more people who have more experience, more exposure towards this.Mhmm.\n\n00:08:53.000 --> 00:09:01.000\n[SPEAKER_Bindu]: So I don't think IIM Lucknow IIM Lucknow what skills I'm looking for.I am looking forward to understand what skills I would need, and I'm ready to upscale.Yeah.\n\n00:09:01.000 --> 00:09:14.000\n[SALES_REP]: I get it.And that is something which I'll also help you with.But before that, I'll quickly just give you a brief idea, r"
+    }
+  ]
+}

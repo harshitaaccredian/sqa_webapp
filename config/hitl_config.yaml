@@ -1,0 +1,65 @@
+# =============================================================================
+# Human-in-the-Loop (HITL) Configuration
+# =============================================================================
+
+# Thresholds for routing findings to human review
+routing:
+  # Severities that unconditionally require human review before finalization
+  require_review_severities:
+    - "L3"
+
+  # Whether L2 violations with any concerns (Medium/Low confidence) require human review
+  review_l2_with_concerns: true
+
+  # Auto-accept L1 violations regardless of concerns
+  auto_accept_l1: true
+
+  # Auto-accept L2 violations if confidence is High (0 concerns)
+  auto_accept_high_conf_l2: true
+
+# Quality Assurance random audit configuration
+audit:
+  # Fraction of auto-accepted findings to randomly sample for non-blocking audit
+  sample_rate_auto_accepted: 0.05
+
+  # Fraction of passed checklist items to randomly sample for non-blocking audit
+  sample_rate_passed_checks: 0.05
+
+  # Audit is non-blocking: report can be finalized without waiting for audit completion
+  blocking: false
+
+# Objective verification criteria thresholds
+verification:
+  # Minimum fuzzy match ratio (0.0 to 1.0) to consider a quote found in transcript
+  min_quote_match_ratio: 0.85
+
+  # Inaudible / low-clarity markers that trigger transcript ambiguity concern
+  unclear_markers:
+    - "[inaudible]"
+    - "[unclear]"
+    - "[crosstalk]"
+    - "???"
+    - "[laughter]"
+    - "[noise]"
+    - "[silence]"
+
+  # Historical overturn threshold: if > this fraction of reviews overturned, flag concern
+  overturn_rate_threshold: 0.25
+
+  # Minimum historical reviews for overturn rate to be statistically active
+  min_historical_reviews: 3
+
+  # Financial tolerance parameters
+  gst_rate: 0.18
+  hedging_tolerance_pct: 0.05
+  hedging_keywords:
+    - "around"
+    - "approximately"
+    - "approx"
+    - "roughly"
+    - "about"
+    - "nearly"
+    - "somewhere"
+
+  # Secondary AI verification model (can use default or faster model)
+  use_second_ai_check: true
