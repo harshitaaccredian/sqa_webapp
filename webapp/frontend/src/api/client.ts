@@ -92,6 +92,43 @@ export const api = {
   },
   getSalesReps: () => fetchJson<{ reps: SalesRep[] }>("/api/config/reps"),
 
+  upsertSalesRep: (payload: {
+    name: string;
+    rep_id: string;
+    original_rep_id?: string;
+    original_name?: string;
+  }) =>
+    fetchJson<{ reps: SalesRep[] }>("/api/config/reps", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  deleteSalesRep: (params: { rep_id?: string; name?: string }) => {
+    const q = new URLSearchParams();
+    if (params.rep_id) q.set("rep_id", params.rep_id);
+    if (params.name) q.set("name", params.name);
+    return fetchJson<{ reps: SalesRep[] }>(`/api/config/reps?${q.toString()}`, {
+      method: "DELETE",
+    });
+  },
+
+  getAdminActivity: (params?: {
+    user_email?: string;
+    date_from?: string;
+    date_to?: string;
+  }) => {
+    const q = new URLSearchParams();
+    if (params?.user_email && params.user_email !== "all")
+      q.set("user_email", params.user_email);
+    if (params?.date_from) q.set("date_from", params.date_from);
+    if (params?.date_to) q.set("date_to", params.date_to);
+    const qs = q.toString();
+    return fetchJson<{ users: any[]; daily_counts: any[]; recent_runs: any[] }>(
+      `/api/admin/activity${qs ? `?${qs}` : ""}`
+    );
+  },
+
   getDomains: () => fetchJson<{ domains: string[] }>("/api/config/domains"),
 
   getCatalog: () => fetchJson<{ catalog: CourseCatalog }>("/api/catalog"),
@@ -104,6 +141,7 @@ export const api = {
   runPipeline: async (formData: FormData) => {
     const res = await fetch(apiUrl("/api/pipeline/run"), {
       method: "POST",
+      headers: authHeaders(),
       body: formData,
     });
     if (!res.ok) {
@@ -119,6 +157,24 @@ export const api = {
 
   getPipelineJob: (pipelineId: string) =>
     fetchJson<PipelineJobSummary>(`/api/pipeline/job/${encodeURIComponent(pipelineId)}`),
+
+  stopPipelineJob: (pipelineId: string) =>
+    fetchJson<{ status: string; current_step: string; message: string }>(
+      `/api/pipeline/job/${encodeURIComponent(pipelineId)}/stop`,
+      { method: "POST" }
+    ),
+
+  deletePipelineJob: (pipelineId: string) =>
+    fetchJson<{ status: string; pipeline_id: string }>(
+      `/api/pipeline/job/${encodeURIComponent(pipelineId)}`,
+      { method: "DELETE" }
+    ),
+
+  deleteReportLog: (logId: string) =>
+    fetchJson<{ status: string; id: string }>(
+      `/api/report-logs/${encodeURIComponent(logId)}`,
+      { method: "DELETE" }
+    ),
 
   getReportHtml: async (pipelineId: string): Promise<string> => {
     const res = await fetch(apiUrl(`/api/pipeline/job/${encodeURIComponent(pipelineId)}/report-html`));
