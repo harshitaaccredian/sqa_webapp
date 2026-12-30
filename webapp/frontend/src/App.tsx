@@ -10,6 +10,8 @@ import { ReviewReportPage } from "./pages/ReviewReportPage";
 import { ReportLogsPage } from "./pages/ReportLogsPage";
 import { SalesRepAnalysisPage } from "./pages/SalesRepAnalysisPage";
 import { ExecutiveDashboardPage } from "./pages/ExecutiveDashboardPage";
+import { UserActivityPage } from "./pages/UserActivityPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 function AccredianQaApp() {
   const [authReady, setAuthReady] = useState(false);
@@ -151,9 +153,15 @@ function AccredianQaApp() {
       </button>
     ) : undefined;
 
+  const isAdmin = user.role === "admin";
+  const safePage: NavPage =
+    !isAdmin && (activePage === "rep-analysis" || activePage === "executive" || activePage === "activity" || activePage === "settings")
+      ? "pipeline"
+      : activePage;
+
   return (
     <AppShell
-      activePage={activePage}
+      activePage={safePage}
       onNavigate={setActivePage}
       user={user}
       onSignOut={handleSignOut}
@@ -164,8 +172,9 @@ function AccredianQaApp() {
       pendingCount={pendingCount}
       headerAction={headerAction}
     >
-      {activePage === "pipeline" && (
+      {safePage === "pipeline" && (
         <PipelinePage
+          isAdmin={isAdmin}
           reviewerId={reviewerId}
           onReviewerIdChange={setReviewerId}
           activePipelineId={activePipelineId}
@@ -176,8 +185,9 @@ function AccredianQaApp() {
         />
       )}
 
-      {activePage === "review" && (
+      {safePage === "review" && (
         <ReviewReportPage
+          isAdmin={isAdmin}
           reviewerId={reviewerId}
           onReviewerIdChange={setReviewerId}
           selectedPipelineId={reviewSelectedId}
@@ -186,9 +196,11 @@ function AccredianQaApp() {
         />
       )}
 
-      {activePage === "logs" && <ReportLogsPage onOpenReport={handleOpenReport} />}
+      {safePage === "logs" && (
+        <ReportLogsPage isAdmin={isAdmin} onOpenReport={handleOpenReport} />
+      )}
 
-      {activePage === "rep-analysis" && (
+      {isAdmin && safePage === "rep-analysis" && (
         <SalesRepAnalysisPage
           initialRepName={analysisTargetRep}
           reviewerId={reviewerId}
@@ -197,7 +209,7 @@ function AccredianQaApp() {
         />
       )}
 
-      {activePage === "executive" && (
+      {isAdmin && safePage === "executive" && (
         <ExecutiveDashboardPage
           onAnalyzeRep={(repName) => {
             setAnalysisTargetRep(repName);
@@ -205,6 +217,10 @@ function AccredianQaApp() {
           }}
         />
       )}
+
+      {isAdmin && safePage === "activity" && <UserActivityPage />}
+
+      {isAdmin && safePage === "settings" && <SettingsPage />}
     </AppShell>
   );
 }
