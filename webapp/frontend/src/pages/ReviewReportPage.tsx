@@ -6,12 +6,14 @@ import {
   ChevronUp,
   Loader2,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { api } from "../api/client";
 import type { ReviewQueueResponse } from "../types";
 import { ReportViewer } from "../components/ReportViewer";
 
 interface ReviewReportPageProps {
+  isAdmin?: boolean;
   reviewerId: string;
   onReviewerIdChange: (value: string) => void;
   selectedPipelineId: string | null;
@@ -26,6 +28,7 @@ const SEV_COLOR: Record<string, string> = {
 };
 
 export const ReviewReportPage: React.FC<ReviewReportPageProps> = ({
+  isAdmin = false,
   reviewerId,
   onReviewerIdChange,
   selectedPipelineId,
@@ -201,7 +204,7 @@ export const ReviewReportPage: React.FC<ReviewReportPageProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex justify-end md:col-span-2">
+                  <div className="flex items-center justify-end gap-2 md:col-span-2">
                     <button
                       type="button"
                       onClick={() => onSelectPipelineId(job.id)}
@@ -209,6 +212,24 @@ export const ReviewReportPage: React.FC<ReviewReportPageProps> = ({
                     >
                       Open for Review
                     </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm(`Delete call "${job.course_name || job.id.slice(0, 8)}" permanently?`)) return;
+                          try {
+                            await api.deletePipelineJob(job.id);
+                            await loadQueue();
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : "Failed to delete call.");
+                          }
+                        }}
+                        title="Delete call"
+                        className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -253,7 +274,7 @@ export const ReviewReportPage: React.FC<ReviewReportPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex justify-end md:col-span-2">
+              <div className="flex items-center justify-end gap-2 md:col-span-2">
                 <button
                   type="button"
                   onClick={() => onSelectPipelineId(job.id)}
@@ -261,6 +282,24 @@ export const ReviewReportPage: React.FC<ReviewReportPageProps> = ({
                 >
                   View Report
                 </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Delete report "${job.course_name || job.id.slice(0, 8)}" permanently?`)) return;
+                      try {
+                        await api.deletePipelineJob(job.id);
+                        await loadQueue();
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Failed to delete report.");
+                      }
+                    }}
+                    title="Delete report"
+                    className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
