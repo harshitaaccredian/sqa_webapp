@@ -177,20 +177,24 @@ function FindingReviewCard({
             </blockquote>
           )}
 
-          {hasAudio && seekStart !== null && (
+          {hasAudio && (
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/40">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
                   <Headphones className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                  Listen to flagged segment ({finding.timestamp} ±15s)
+                  {seekStart !== null
+                    ? `Listen to flagged segment (${finding.timestamp} ±15s)`
+                    : "Listen to call recording"}
                 </div>
-                <button
-                  type="button"
-                  onClick={handlePlayWindow}
-                  className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
-                >
-                  Jump to Segment
-                </button>
+                {seekStart !== null && (
+                  <button
+                    type="button"
+                    onClick={handlePlayWindow}
+                    className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                  >
+                    Jump to Segment
+                  </button>
+                )}
               </div>
               <audio
                 ref={audioRef}
