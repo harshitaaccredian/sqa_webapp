@@ -14,11 +14,13 @@ Bridges all functionality previously inside Streamlit (`app.py`, `src/ui_hitl.py
 
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import logging
 import os
 import re
+import shutil
 import time
 import uuid
 from datetime import datetime
@@ -28,13 +30,16 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import desc, select
+from sqlalchemy import desc, select, text
 from sqlalchemy.orm import Session
 
 from webapp.backend.auth import (
     create_access_token,
+    get_all_accounts,
     get_current_admin,
-    verify_admin_credentials,
+    get_current_user,
+    get_optional_user,
+    verify_credentials,
 )
 from webapp.backend.label_mapper import (
     map_incident_item_name,
@@ -242,20 +247,20 @@ class LoginPayload(BaseModel):
 
 @router.post("/auth/login")
 def auth_login(payload: LoginPayload):
-    """Authenticate an admin user and return a signed bearer token."""
-    user = verify_admin_credentials(payload.email, payload.password)
+    """Authenticate an admin or standard user and return a signed bearer token."""
+    user = verify_credentials(payload.email, payload.password)
     if not user:
         raise HTTPException(
             status_code=401,
-            detail="Invalid admin email or password. Please check your credentials and try again.",
+            detail="Invalid email or password. Please check your credentials and try again.",
         )
     token = create_access_token(user)
     return {"token": token, "user": user}
 
 
 @router.get("/auth/me")
-def auth_me(user: dict[str, Any] = Depends(get_current_admin)):
-    """Return the currently signed-in admin user."""
+def auth_me(user: dict[str, Any] = Depends(get_current_user)):
+    """Return the currently signed-in user."""
     return {"user": user}
 
 
@@ -266,13 +271,258 @@ def auth_logout():
 
 
 # ---------------------------------------------------------------------------
+# User Activity Tracking (Admin Insights)
+# ---------------------------------------------------------------------------
+
+def _ensure_activity_table(db: Session) -> None:
+    db.execute(text("""
+        CREATE TABLE IF NOT EXISTS webapp_user_activity (
+            id TEXT PRIMARY KEY,
+            user_email TEXT NOT NULL,
+            user_name TEXT,
+            pipeline_id TEXT,
+            course_name TEXT,
+            sales_rep_name TEXT,
+            customer_name TEXT,
+            domain TEXT,
+            created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+        )
+    """))
+    for col in ("sales_rep_name", "customer_name"):
+        try:
+            db.execute(text(f"ALTER TABLE webapp_user_activity ADD COLUMN {col} TEXT"))
+            db.commit()
+        except Exception:
+            db.rollback()
+
+
+def _record_user_activity(
+    *,
+    user: Optional[dict[str, Any]],
+    pipeline_id: str,
+    domain: str,
+    course_name: Optional[str] = None,
+    sales_rep_name: Optional[str] = None,
+    customer_name: Optional[str] = None,
+) -> None:
+    if not user or not user.get("email"):
+        return
+    db = new_session()
+    try:
+        _ensure_activity_table(db)
+        db.execute(
+            text("""
+                INSERT INTO webapp_user_activity
+                    (id, user_email, user_name, pipeline_id, course_name, sales_rep_name, customer_name, domain)
+                VALUES
+                    (:id, :email, :name, :pid, :crs, :rep, :cust, :dom)
+            """),
+            {
+                "id": str(uuid.uuid4()),
+                "email": str(user["email"]).lower(),
+                "name": str(user.get("name") or ""),
+                "pid": pipeline_id,
+                "crs": course_name,
+                "rep": sales_rep_name,
+                "cust": customer_name,
+                "dom": domain,
+            },
+        )
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        logger.warning(f"Failed to record user activity: {exc}")
+    finally:
+        db.close()
+
+
+@router.get("/admin/activity")
+def get_admin_user_activity(
+    user_email: Optional[str] = Query(default=None),
+    date_from: Optional[str] = Query(default=None),
+    date_to: Optional[str] = Query(default=None),
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Return per-user counts, date-wise summary, and detailed pipeline runs (Admin only)."""
+    accounts = get_all_accounts()
+    db = new_session()
+    counts_by_email: dict[str, int] = {}
+    last_run_by_email: dict[str, Optional[str]] = {}
+    daily_map: dict[str, dict[str, Any]] = {}
+    recent_runs: list[dict[str, Any]] = []
+    try:
+        _ensure_activity_table(db)
+        db.commit()
+
+        rows = db.execute(text("""
+            SELECT
+                a.user_email,
+                a.user_name,
+                a.pipeline_id,
+                a.course_name,
+                COALESCE(a.sales_rep_name, pj.sales_rep_name) AS sales_rep_name,
+                COALESCE(a.customer_name, pj.customer_name) AS customer_name,
+                a.domain,
+                COALESCE(pj.status, 'UNKNOWN') AS status,
+                a.created_at
+            FROM webapp_user_activity a
+            LEFT JOIN pipeline_jobs pj ON pj.id = a.pipeline_id
+            ORDER BY a.created_at DESC
+            LIMIT 500
+        """)).mappings().all()
+
+        filter_email = (user_email or "").strip().lower()
+
+        for r in rows:
+            em = str(r["user_email"] or "").lower()
+            dt_iso = _serialize_dt(r["created_at"])
+            day_str = (dt_iso or "")[:10]
+
+            # Global per-user totals
+            counts_by_email[em] = counts_by_email.get(em, 0) + 1
+            if em not in last_run_by_email:
+                last_run_by_email[em] = dt_iso
+
+            # Apply optional filters to date-wise & detail views
+            if filter_email and filter_email != "all" and em != filter_email:
+                continue
+            if date_from and day_str and day_str < date_from:
+                continue
+            if date_to and day_str and day_str > date_to:
+                continue
+
+            if day_str:
+                bucket = daily_map.setdefault(day_str, {
+                    "date": day_str,
+                    "total_runs": 0,
+                    "by_user": {},
+                })
+                bucket["total_runs"] += 1
+                u_key = r["user_name"] or em
+                bucket["by_user"][u_key] = bucket["by_user"].get(u_key, 0) + 1
+
+            recent_runs.append({
+                "user_email": em,
+                "user_name": r["user_name"],
+                "pipeline_id": r["pipeline_id"],
+                "course_name": r["course_name"],
+                "sales_rep_name": r["sales_rep_name"],
+                "customer_name": r["customer_name"],
+                "domain": r["domain"],
+                "status": r["status"],
+                "created_at": dt_iso,
+            })
+    except Exception as exc:
+        logger.warning(f"Could not query user activity: {exc}")
+    finally:
+        db.close()
+
+    users_summary = [
+        {
+            "email": acc["email"],
+            "name": acc["name"],
+            "role": acc["role"],
+            "pipelines_run": counts_by_email.get(acc["email"].lower(), 0),
+            "last_run_at": last_run_by_email.get(acc["email"].lower()),
+        }
+        for acc in accounts
+    ]
+    daily_counts = [daily_map[d] for d in sorted(daily_map.keys(), reverse=True)]
+    return {
+        "users": users_summary,
+        "daily_counts": daily_counts,
+        "recent_runs": recent_runs,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Config & Catalog Endpoints
 # ---------------------------------------------------------------------------
+
+def _save_sales_reps(reps: list[dict[str, str]]) -> list[dict[str, str]]:
+    clean = sorted(
+        [
+            {"name": r["name"].strip(), "rep_id": r["rep_id"].strip()}
+            for r in reps
+            if r.get("name", "").strip()
+        ],
+        key=lambda x: x["name"].casefold(),
+    )
+    _REPS_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(_REPS_CONFIG_PATH, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["Sales Rep Name", "Rep ID"])
+        for r in clean:
+            writer.writerow([r["name"], r["rep_id"]])
+    return clean
+
+
+class SalesRepPayload(BaseModel):
+    name: str
+    rep_id: str
+    original_rep_id: Optional[str] = None
+    original_name: Optional[str] = None
+
 
 @router.get("/config/reps")
 def get_sales_reps():
     """Return sales reps loaded dynamically from config/sales_reps.csv."""
     return {"reps": _load_sales_reps()}
+
+
+@router.post("/config/reps")
+def upsert_sales_rep(
+    payload: SalesRepPayload,
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Add or update a sales rep in config/sales_reps.csv (Admin only)."""
+    name = payload.name.strip()
+    rep_id = payload.rep_id.strip()
+    if not name or not rep_id:
+        raise HTTPException(status_code=422, detail="Both Sales Rep Name and Rep ID are required.")
+
+    reps = _load_sales_reps()
+    orig_id = (payload.original_rep_id or "").strip().lower()
+    orig_name = (payload.original_name or "").strip().lower()
+
+    updated: list[dict[str, str]] = []
+    replaced = False
+    for r in reps:
+        r_id_l = r["rep_id"].strip().lower()
+        r_nm_l = r["name"].strip().lower()
+        if (orig_id and r_id_l == orig_id) or (orig_name and r_nm_l == orig_name) or (not orig_id and not orig_name and r_id_l == rep_id.lower()):
+            if not replaced:
+                updated.append({"name": name, "rep_id": rep_id})
+                replaced = True
+        else:
+            updated.append(r)
+
+    if not replaced:
+        updated.append({"name": name, "rep_id": rep_id})
+
+    saved = _save_sales_reps(updated)
+    return {"reps": saved}
+
+
+@router.delete("/config/reps")
+def delete_sales_rep(
+    rep_id: Optional[str] = Query(default=None),
+    name: Optional[str] = Query(default=None),
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Delete a sales rep from config/sales_reps.csv (Admin only)."""
+    rid_l = (rep_id or "").strip().lower()
+    nm_l = (name or "").strip().lower()
+    if not rid_l and not nm_l:
+        raise HTTPException(status_code=422, detail="Provide rep_id or name to delete.")
+
+    reps = _load_sales_reps()
+    kept = [
+        r for r in reps
+        if not ((rid_l and r["rep_id"].strip().lower() == rid_l) or (nm_l and r["name"].strip().lower() == nm_l))
+    ]
+    saved = _save_sales_reps(kept)
+    return {"reps": saved}
 
 
 @router.get("/config/domains")
@@ -341,6 +591,7 @@ async def run_pipeline_webapp(
     sheet_timestamp: Optional[str] = Form(None),
     recording_file: Optional[UploadFile] = File(None),
     course_file: Optional[UploadFile] = File(None),
+    current_user: Optional[dict[str, Any]] = Depends(get_optional_user),
 ):
     """
     Start a QA pipeline job from the React frontend.
@@ -498,6 +749,14 @@ async def run_pipeline_webapp(
     (job_out_dir / "stt_result").mkdir(parents=True, exist_ok=True)
 
     submit_to_pool(pipeline_job_id)
+    _record_user_activity(
+        user=current_user,
+        pipeline_id=pipeline_job_id,
+        domain=domain.strip(),
+        course_name=course_path.stem.replace("_", " "),
+        sales_rep_name=(sales_rep_name or "").strip() or None,
+        customer_name=(customer_name or "").strip() or None,
+    )
 
     return {
         "pipeline_id": pipeline_job_id,
@@ -505,6 +764,64 @@ async def run_pipeline_webapp(
         "current_step": "STT_SUBMITTED" if stt_job_id else "PENDING",
         "warning": db_warning,
     }
+
+
+@router.post("/pipeline/job/{pipeline_id}/stop")
+def stop_pipeline_job(
+    pipeline_id: str,
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Stop an in-progress pipeline job (Admin only)."""
+    db = new_session()
+    try:
+        job = db.get(PipelineJob, pipeline_id)
+        if not job:
+            raise HTTPException(status_code=404, detail=f"Pipeline job '{pipeline_id}' not found.")
+        if job.status in ("DONE", "FAILED"):
+            return {"status": job.status, "message": "Pipeline already finished."}
+        job.status = "FAILED"
+        job.current_step = "STOPPED"
+        job.error = "Stopped by administrator."
+        db.commit()
+    finally:
+        db.close()
+
+    return {"status": "FAILED", "current_step": "STOPPED", "message": "Pipeline stopped."}
+
+
+@router.delete("/pipeline/job/{pipeline_id}")
+def delete_pipeline_job(
+    pipeline_id: str,
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Delete a pipeline job, its review findings, report logs, disk artifacts, and Drive folder (Admin only)."""
+    db = new_session()
+    try:
+        job = db.get(PipelineJob, pipeline_id)
+        if job:
+            db.delete(job)
+        log_row = db.execute(
+            select(ReportLog).where(ReportLog.pipeline_id == pipeline_id)
+        ).scalar_one_or_none()
+        if log_row:
+            db.delete(log_row)
+        db.commit()
+    finally:
+        db.close()
+
+    for sub in ("input", "output"):
+        d = _DATA_ROOT / sub / pipeline_id
+        if d.exists():
+            shutil.rmtree(d, ignore_errors=True)
+
+    from webapp.backend.report_storage import delete_drive_report, get_storage_backend
+    if get_storage_backend() in ("gdrive", "both"):
+        try:
+            delete_drive_report(pipeline_id)
+        except Exception as exc:
+            logger.warning(f"Drive cleanup failed for '{pipeline_id}': {exc}")
+
+    return {"status": "deleted", "pipeline_id": pipeline_id}
 
 
 @router.get("/pipeline/job/{pipeline_id}")
@@ -708,9 +1025,40 @@ def _build_range_audio_response(
     )
 
 
+def _extract_embedded_audio_from_html(pipeline_id: str, job: Optional[PipelineJob] = None) -> tuple[Optional[bytes], Optional[str]]:
+    """Fallback: extract embedded data:audio/...;base64,... from report HTML on disk, DB, or Drive."""
+    html_text: Optional[str] = None
+    html_path = _resolve_report_html_path(pipeline_id, job)
+    if html_path and os.path.exists(html_path):
+        html_text = Path(html_path).read_text(encoding="utf-8", errors="ignore")
+    if not html_text:
+        log_row = get_report_log_by_pipeline_id(pipeline_id)
+        if log_row and log_row.report_html_content:
+            html_text = str(log_row.report_html_content)
+    if not html_text:
+        from webapp.backend.report_storage import fetch_drive_artifact, get_storage_backend
+        if get_storage_backend() in ("gdrive", "both"):
+            try:
+                drv_html, _, _ = fetch_drive_artifact(pipeline_id, "html")
+                if drv_html:
+                    html_text = str(drv_html)
+            except Exception:
+                pass
+    if not html_text:
+        return None, None
+    m = re.search(r"data:(audio/[^;\"'\s)]+);base64,([A-Za-z0-9+/=\s]{500,})", html_text, re.IGNORECASE)
+    if not m:
+        return None, None
+    try:
+        raw_b64 = re.sub(r"\s+", "", m.group(2))
+        return base64.b64decode(raw_b64), m.group(1)
+    except Exception:
+        return None, None
+
+
 @router.get("/pipeline/job/{pipeline_id}/audio")
 def get_pipeline_audio(pipeline_id: str, request: Request):
-    """Stream call audio (with Range support) from disk, DB, or Google Drive."""
+    """Stream call audio (with Range support) from disk, DB, Google Drive, or embedded HTML."""
     range_hdr = request.headers.get("range")
     db = new_session()
     try:
@@ -745,6 +1093,10 @@ def get_pipeline_audio(pipeline_id: str, request: Request):
                 return _build_range_audio_response(bytes(drv_bytes), drv_mime or "audio/mpeg", range_hdr)
         except Exception as exc:
             logger.warning(f"Failed to stream audio from Google Drive for '{pipeline_id}': {exc}")
+
+    emb_bytes, emb_mime = _extract_embedded_audio_from_html(pipeline_id, job)
+    if emb_bytes:
+        return _build_range_audio_response(emb_bytes, emb_mime or "audio/mpeg", range_hdr)
 
     raise HTTPException(status_code=404, detail="Audio recording not available for this call.")
 
@@ -850,7 +1202,7 @@ def get_review_findings(pipeline_id: str):
             f.status == "pending_review" for f in findings
         )
 
-        # Ensure audio availability check (disk, DB, or Google Drive)
+        # Ensure audio availability check (disk, DB, Google Drive, or embedded HTML)
         has_audio = False
         if job.input_path and os.path.exists(job.input_path) and job.input_path.lower().endswith(tuple(_AUDIO_EXTENSIONS)):
             has_audio = True
@@ -867,6 +1219,10 @@ def get_review_findings(pipeline_id: str):
                             has_audio = True
                     except Exception:
                         pass
+                if not has_audio:
+                    emb_bytes, _ = _extract_embedded_audio_from_html(pipeline_id, job)
+                    if emb_bytes:
+                        has_audio = True
 
         serialized_findings = []
         for f in findings:
@@ -1101,6 +1457,44 @@ def open_report_log(log_id: str):
         "report_log_id": restored["report_log_id"],
         "html_ready": True,
     }
+
+
+@router.delete("/report-logs/{log_id}")
+def delete_report_log(
+    log_id: str,
+    _admin: dict[str, Any] = Depends(get_current_admin),
+):
+    """Delete an archived report log from DB and/or Google Drive (Admin only)."""
+    from webapp.backend.report_storage import delete_drive_report, get_storage_backend
+
+    pid_to_clean: Optional[str] = None
+    db = new_session()
+    try:
+        log_row = db.get(ReportLog, log_id)
+        if not log_row:
+            log_row = db.execute(
+                select(ReportLog).where(ReportLog.pipeline_id == log_id)
+            ).scalar_one_or_none()
+        if log_row:
+            pid_to_clean = log_row.pipeline_id
+            db.delete(log_row)
+        if pid_to_clean:
+            pj = db.get(PipelineJob, pid_to_clean)
+            if pj:
+                db.delete(pj)
+        db.commit()
+    finally:
+        db.close()
+
+    if get_storage_backend() in ("gdrive", "both"):
+        try:
+            delete_drive_report(log_id)
+            if pid_to_clean and pid_to_clean != log_id:
+                delete_drive_report(pid_to_clean)
+        except Exception as exc:
+            logger.warning(f"Failed deleting Drive report '{log_id}': {exc}")
+
+    return {"status": "deleted", "id": log_id}
 
 
 # ---------------------------------------------------------------------------
