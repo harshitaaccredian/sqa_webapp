@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Activity,
   FileCheck2,
   FolderArchive,
   LineChart,
@@ -7,6 +8,7 @@ import {
   Menu,
   Moon,
   PlusCircle,
+  Settings,
   ShieldCheck,
   Sun,
   Users,
@@ -31,14 +33,17 @@ interface AppShellProps {
 const NAV_ITEMS: {
   id: NavPage;
   label: string;
-  section: "Workspace" | "Insights";
+  section: "Workspace" | "Insights" | "Admin";
+  adminOnly?: boolean;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "pipeline", label: "Sales QA Application", section: "Workspace", icon: PlusCircle },
   { id: "review", label: "Review Report", section: "Workspace", icon: FileCheck2 },
   { id: "logs", label: "Report Logs", section: "Workspace", icon: FolderArchive },
-  { id: "rep-analysis", label: "Sales Rep Analysis", section: "Insights", icon: Users },
-  { id: "executive", label: "Executive Dashboard", section: "Insights", icon: LineChart },
+  { id: "rep-analysis", label: "Sales Rep Analysis", section: "Insights", adminOnly: true, icon: Users },
+  { id: "executive", label: "Executive Dashboard", section: "Insights", adminOnly: true, icon: LineChart },
+  { id: "activity", label: "User Activity", section: "Admin", adminOnly: true, icon: Activity },
+  { id: "settings", label: "Sales Rep Directory", section: "Admin", adminOnly: true, icon: Settings },
 ];
 
 export const PAGE_TITLES: Record<NavPage, string> = {
@@ -47,6 +52,8 @@ export const PAGE_TITLES: Record<NavPage, string> = {
   logs: "Report Logs",
   "rep-analysis": "Sales Rep Analysis",
   executive: "Executive Dashboard",
+  activity: "User Activity",
+  settings: "Sales Rep Directory",
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -105,43 +112,52 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         <nav className="mt-5 space-y-6 px-3" aria-label="Primary navigation">
-          {(["Workspace", "Insights"] as const).map((section) => (
-            <div key={section}>
-              <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                {section}
-              </div>
-              <div className="space-y-0.5">
-                {NAV_ITEMS.filter((item) => item.section === section).map((item) => {
-                  const Icon = item.icon;
-                  const active = activePage === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => {
-                        onNavigate(item.id);
-                        setMobileOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors whitespace-nowrap ${
-                        active
-                          ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-blue-600 dark:text-blue-400" : ""}`} />
-                        <span>{item.label}</span>
-                      </span>
-                      {item.id === "review" && pendingCount > 0 && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-                          {pendingCount}
+          {(user.role === "admin"
+            ? (["Workspace", "Insights", "Admin"] as const)
+            : (["Workspace"] as const)
+          ).map((section) => {
+            const sectionItems = NAV_ITEMS.filter(
+              (item) => item.section === section && (!item.adminOnly || user.role === "admin")
+            );
+            if (sectionItems.length === 0) return null;
+            return (
+              <div key={section}>
+                <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {section}
+                </div>
+                <div className="space-y-0.5">
+                  {sectionItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = activePage === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          onNavigate(item.id);
+                          setMobileOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors whitespace-nowrap ${
+                          active
+                            ? "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400"
+                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className={`h-4 w-4 shrink-0 ${active ? "text-blue-600 dark:text-blue-400" : ""}`} />
+                          <span>{item.label}</span>
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
+                        {item.id === "review" && pendingCount > 0 && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                            {pendingCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
       </div>
 
