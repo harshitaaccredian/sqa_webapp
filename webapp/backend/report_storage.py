@@ -75,6 +75,9 @@ def _oauth_token_path() -> Path:
 
 
 def load_oauth_client_config() -> dict[str, Any]:
+    env_json = (os.environ.get("GDRIVE_OAUTH_CLIENT_JSON") or "").strip()
+    if env_json:
+        return json.loads(env_json)
     p = _oauth_client_path()
     if not p.exists():
         raise RuntimeError(f"Google Drive OAuth client file not found: {p}")
@@ -350,6 +353,19 @@ def save_report_to_drive(
     grade = report_data.get("grade") or (rubric.get("grade") if isinstance(rubric, dict) else None)
     review_status = str(report_data.get("review_status") or "FINAL").upper()
 
+    existing_entry = find_drive_entry(str(key_id)) or {}
+    existing_files = existing_entry.get("drive_files") or {}
+    if not vtt_file_id and existing_files.get("cleaned_vtt"):
+        vtt_file_id = existing_files.get("cleaned_vtt")
+        safe_vtt_name = existing_entry.get("cleaned_vtt_filename") or safe_vtt_name
+    if not stt_file_id and existing_files.get("initial_stt"):
+        stt_file_id = existing_files.get("initial_stt")
+        safe_stt_name = existing_entry.get("initial_stt_filename") or safe_stt_name
+    if not audio_file_id and existing_files.get("audio"):
+        audio_file_id = existing_files.get("audio")
+        audio_filename = audio_filename or existing_entry.get("audio_filename")
+        audio_mime_type = audio_mime_type or existing_entry.get("audio_mime_type")
+
     pj = pipeline_job_meta or {}
     meta_record = {
         "id": str(key_id),
@@ -488,3 +504,40 @@ def fetch_drive_artifact(
             entry.get("audio_mime_type") or "audio/mpeg",
         )
     raise ValueError(f"Unsupported artifact_type: {artifact_type}")
+
+
+def delete_drive_report(log_or_pipeline_id: str) -> bool:
+    """Trash a call's Drive folder and remove it from index.json."""
+    folder_id = get_gdrive_folder_id()
+    removed = False
+    with _INDEX_LOCK:
+        rows = _load_index()
+        kept: list[dict[str, Any]] = []
+        target_folder: Optional[str] = None
+        for r in rows:
+            if r.get("id") == log_or_pipeline_id or r.get("pipeline_id") == log_or_pipeline_id:
+                target_folder = r.get("drive_folder_id") or target_folder
+                removed = True
+            else:
+                kept.append(r)
+
+        if target_folder:
+            try:
+                with httpx.Client(timeout=30.0) as client:
+                    client.patch(
+                        f"{_DRIVE_FILES_URL}/{target_folder}",
+                        headers={**_auth_headers(), "Content-Type": "application/json"},
+                        params={"supportsAllDrives": "true"},
+                        json={"trashed": True},
+                    )
+            except Exception as exc:
+                logger.warning(f"Failed to trash Drive folder '{target_folder}': {exc}")
+
+        if removed:
+            _upload_or_update_file(
+                folder_id,
+                "index.json",
+                json.dumps({"reports": kept}, indent=2, default=str).encode("utf-8"),
+                "application/json",
+            )
+    return removed
