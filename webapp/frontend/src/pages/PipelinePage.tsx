@@ -8,13 +8,16 @@ import {
   Loader2,
   Play,
   RefreshCw,
+  Square,
   Upload,
 } from "lucide-react";
 import { api } from "../api/client";
 import type { CourseCatalog, SalesRep, SheetEntry, SheetRecordingItem } from "../types";
 import { ReportViewer } from "../components/ReportViewer";
+import { RepCombobox } from "../components/RepCombobox";
 
 interface PipelinePageProps {
+  isAdmin?: boolean;
   reviewerId: string;
   onReviewerIdChange: (value: string) => void;
   activePipelineId: string | null;
@@ -33,6 +36,7 @@ const PIPELINE_STEPS = [
 ];
 
 export const PipelinePage: React.FC<PipelinePageProps> = ({
+  isAdmin = false,
   reviewerId,
   onReviewerIdChange,
   activePipelineId,
@@ -416,6 +420,26 @@ export const PipelinePage: React.FC<PipelinePageProps> = ({
                 </p>
               </div>
             </div>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!activePipelineId) return;
+                  if (!window.confirm("Stop this running pipeline?")) return;
+                  try {
+                    await api.stopPipelineJob(activePipelineId);
+                    onActivePipelineIdChange(null);
+                    setJobError("Pipeline stopped by administrator.");
+                  } catch (err) {
+                    setJobError(err instanceof Error ? err.message : "Failed to stop pipeline.");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400"
+              >
+                <Square className="h-3.5 w-3.5 fill-current" />
+                Stop Pipeline
+              </button>
+            )}
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -875,19 +899,24 @@ export const PipelinePage: React.FC<PipelinePageProps> = ({
                 <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
                   Sales Rep Name <span className="text-red-500">*</span>
                 </label>
-                <select
-                  required
+                <RepCombobox
+                  reps={dynamicRepOptions.map((n) => ({
+                    name: n,
+                    rep_id: salesReps.find((r) => r.name === n)?.rep_id || "",
+                  }))}
                   value={salesRepName}
-                  onChange={(e) => handleRepChange(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                >
-                  <option value="">Select sales rep…</option>
-                  {dynamicRepOptions.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
+                  required
+                  placeholder="Start typing a sales rep name…"
+                  onChange={(name, rid) => {
+                    setSalesRepName(name);
+                    if (rid !== undefined) {
+                      setRepId(rid);
+                    } else {
+                      const match = salesReps.find((r) => r.name.toLowerCase() === name.trim().toLowerCase());
+                      if (match) setRepId(match.rep_id);
+                    }
+                  }}
+                />
               </div>
 
               <div>
