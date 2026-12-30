@@ -86,13 +86,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
 
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            Administrator Sign In
+            Workspace Sign In
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome back
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            Sign in with your account to review calls, view reports, and track team performance.
+            Sign in with your account to run QA checks, review reports, and inspect call logs.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
@@ -101,7 +101,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 htmlFor="login-email"
                 className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                Admin Email
+                Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -166,7 +166,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 </>
               ) : (
                 <>
-                  Sign In as Admin
+                  Sign In
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
