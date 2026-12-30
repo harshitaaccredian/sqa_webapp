@@ -1,9 +1,42 @@
-export type NavPage = "pipeline" | "review" | "logs" | "rep-analysis" | "executive";
+export type NavPage =
+  | "pipeline"
+  | "review"
+  | "logs"
+  | "rep-analysis"
+  | "executive"
+  | "activity"
+  | "settings";
 
 export interface AuthUser {
   email: string;
   name: string;
+  role: "admin" | "user" | string;
+}
+
+export interface UserActivitySummary {
+  email: string;
+  name: string;
   role: string;
+  pipelines_run: number;
+  last_run_at?: string | null;
+}
+
+export interface UserActivityDaily {
+  date: string;
+  total_runs: number;
+  by_user: Record<string, number>;
+}
+
+export interface UserActivityRun {
+  user_email: string;
+  user_name: string;
+  pipeline_id: string;
+  course_name?: string | null;
+  sales_rep_name?: string | null;
+  customer_name?: string | null;
+  domain?: string | null;
+  status?: string | null;
+  created_at?: string | null;
 }
 
 export interface SalesRep {
