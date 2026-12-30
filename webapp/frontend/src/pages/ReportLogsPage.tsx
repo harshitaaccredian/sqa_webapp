@@ -7,15 +7,20 @@ import {
   Lock,
   RefreshCw,
   Search,
+  Trash2,
 } from "lucide-react";
 import { api } from "../api/client";
 import type { ReportLogRow } from "../types";
 
 interface ReportLogsPageProps {
+  isAdmin?: boolean;
   onOpenReport: (pipelineId: string) => void;
 }
 
-export const ReportLogsPage: React.FC<ReportLogsPageProps> = ({ onOpenReport }) => {
+export const ReportLogsPage: React.FC<ReportLogsPageProps> = ({
+  isAdmin = false,
+  onOpenReport,
+}) => {
   const [domains, setDomains] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -219,7 +224,7 @@ export const ReportLogsPage: React.FC<ReportLogsPageProps> = ({ onOpenReport }) 
                     </div>
                   </div>
 
-                  <div className="flex justify-end md:col-span-2">
+                  <div className="flex items-center justify-end gap-2 md:col-span-2">
                     <button
                       type="button"
                       disabled={!r.has_html || openingId === r.id}
@@ -233,6 +238,24 @@ export const ReportLogsPage: React.FC<ReportLogsPageProps> = ({ onOpenReport }) 
                       )}
                       Open Report
                     </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm(`Delete archived report "${r.course_name || pidShort}" permanently?`)) return;
+                          try {
+                            await api.deleteReportLog(r.id);
+                            await loadLogs();
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : "Failed to delete report log.");
+                          }
+                        }}
+                        title="Delete archived report"
+                        className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
