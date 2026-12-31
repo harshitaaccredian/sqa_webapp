@@ -21,6 +21,7 @@ Folder layout inside GDRIVE_REPORTS_FOLDER_ID:
 
 from __future__ import annotations
 
+import gc
 import json
 import logging
 import os
@@ -168,7 +169,10 @@ def _ensure_subfolder(parent_id: str, name: str) -> str:
             json=payload,
         )
         resp.raise_for_status()
-        return resp.json()["id"]
+        file_id = resp.json()["id"]
+    del body
+    gc.collect()
+    return file_id
 
 
 def _upload_or_update_file(
@@ -198,7 +202,7 @@ def _upload_or_update_file(
     }
     params = {"uploadType": "multipart", "supportsAllDrives": "true", "fields": "id"}
 
-    with httpx.Client(timeout=120.0) as client:
+    with httpx.Client(timeout=httpx.Timeout(300.0, connect=30.0)) as client:
         if existing:
             resp = client.patch(
                 f"{_DRIVE_UPLOAD_URL}/{existing['id']}",
@@ -214,11 +218,14 @@ def _upload_or_update_file(
                 content=body,
             )
         resp.raise_for_status()
-        return resp.json()["id"]
+        file_id = resp.json()["id"]
+    del body
+    gc.collect()
+    return file_id
 
 
 def download_drive_file_bytes(file_id: str) -> bytes:
-    with httpx.Client(timeout=120.0) as client:
+    with httpx.Client(timeout=httpx.Timeout(300.0, connect=30.0)) as client:
         resp = client.get(
             f"{_DRIVE_FILES_URL}/{file_id}",
             headers=_auth_headers(),
@@ -306,15 +313,38 @@ def save_report_to_drive(
     key_id = pipeline_id or report_data.get("id") or datetime.now(_IST).strftime("%Y%m%d_%H%M%S")
     call_folder_id = _ensure_subfolder(folder_id, str(key_id))
 
-    # Preserve full HTML (including embedded base64 audio) so report preview & downloads retain audio playback
+    # Preserve full HTML (including embedded base64 audio) when possible; if the large HTML
+    # upload fails (e.g. Render memory/network timeout), fall back to uploading HTML without
+    # the inline base64 audio (audio is still uploaded separately below).
     full_html = report_html_content or ""
     safe_html_name = html_filename or f"report_{str(key_id)[:8]}.report.html"
-    html_file_id = _upload_or_update_file(
-        call_folder_id,
-        safe_html_name,
-        full_html.encode("utf-8"),
-        "text/html",
-    ) if full_html else None
+    html_file_id = None
+    if full_html:
+        try:
+            html_file_id = _upload_or_update_file(
+                call_folder_id,
+                safe_html_name,
+                full_html.encode("utf-8"),
+                "text/html",
+            )
+        except Exception as html_exc:
+            stripped_html = re.sub(
+                r"data:audio/[^;\"'\s)]+;base64,[A-Za-z0-9+/=\s]+",
+                "",
+                full_html,
+            )
+            if len(stripped_html) < len(full_html):
+                logger.warning(
+                    f"Full HTML upload failed for '{key_id}' ({html_exc}); retrying without inline base64 audio."
+                )
+                html_file_id = _upload_or_update_file(
+                    call_folder_id,
+                    safe_html_name,
+                    stripped_html.encode("utf-8"),
+                    "text/html",
+                )
+            else:
+                raise
 
     vtt_file_id = None
     safe_vtt_name = cleaned_vtt_filename or f"call_{str(key_id)[:8]}.cleaned.vtt"
