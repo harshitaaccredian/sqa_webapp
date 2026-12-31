@@ -16,6 +16,10 @@ services:
         value: harshita.sharma01@accredian.com
       - key: OPENROUTER_DEFAULT_MODEL
         value: google/gemini-3.1-pro-preview
+      - key: MAX_CONCURRENT_PIPELINES
+        value: "2"
+      - key: REP_ANALYSIS_WORKERS
+        value: "4"
       - key: DATABASE_URL
         sync: false
       - key: OPENROUTER_API_KEY
