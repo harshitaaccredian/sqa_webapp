@@ -879,9 +879,18 @@ def get_pipeline_report_html(pipeline_id: str, download: bool = Query(default=Fa
                 try:
                     drv_html, _, _ = fetch_drive_artifact(pipeline_id, "html")
                     if drv_html:
-                        html_content = str(drv_html)
-                except Exception:
-                    pass
+                        html_content = drv_html.decode("utf-8", errors="replace") if isinstance(drv_html, (bytes, bytearray)) else str(drv_html)
+                except Exception as exc:
+                    logger.warning(f"Failed to fetch Drive HTML for '{pipeline_id}': {exc}")
+
+    if not html_content and job and job.report_json_path and os.path.exists(job.report_json_path):
+        try:
+            from src.api.services.report_service import run_report_html
+            regen_path = run_report_html(pipeline_id, job.report_json_path)
+            if regen_path and os.path.exists(regen_path):
+                html_content = Path(regen_path).read_text(encoding="utf-8")
+        except Exception as exc:
+            logger.warning(f"Failed to regenerate HTML from '{job.report_json_path}': {exc}")
 
     if not html_content:
         raise HTTPException(status_code=404, detail="HTML report not found for this pipeline job.")
