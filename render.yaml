@@ -15,7 +15,7 @@ services:
       - key: GDRIVE_OAUTH_EMAIL
         value: harshita.sharma01@accredian.com
       - key: OPENROUTER_DEFAULT_MODEL
-        value: google/gemma-3-27b-it
+        value: google/gemini-3.1-pro-preview
       - key: DATABASE_URL
         sync: false
       - key: OPENROUTER_API_KEY
