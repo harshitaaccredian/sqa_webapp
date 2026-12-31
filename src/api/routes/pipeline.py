@@ -58,7 +58,8 @@ from src.api.services.assessment_service import run_assessment
 router = APIRouter(prefix="/api/pipeline", tags=["Pipeline"])
 
 # How long to wait between STT polls inside the background task.
-STT_POLL_INTERVAL_SEC = 15
+# STT_POLL_INTERVAL_SEC = 15
+STT_POLL_INTERVAL_SEC = 5
 
 # Maximum time to wait for STT before marking the pipeline FAILED.
 STT_MAX_WAIT_SEC = 60 * 60  # 1 hour
