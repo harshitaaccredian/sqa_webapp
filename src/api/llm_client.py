@@ -38,7 +38,7 @@ def get_openrouter_client() -> OpenAI:
         # capable of handling 20+ concurrent calls without socket starvation.
         http_client = httpx.Client(
             limits=httpx.Limits(max_connections=50, max_keepalive_connections=20),
-            timeout=600.0,
+            timeout=httpx.Timeout(180.0, connect=20.0),
         )
 
         _client = OpenAI(
