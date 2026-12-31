@@ -156,11 +156,15 @@ def save_report_log(
             )
         except Exception as exc:
             logger.error(f"Failed to save report to Google Drive for pipeline '{pipeline_id}': {exc}", exc_info=True)
-            if backend == "gdrive":
-                return None
+            drive_id = None
 
-        if backend == "gdrive":
+        if backend == "gdrive" and drive_id:
             return drive_id
+        if backend == "gdrive" and not drive_id:
+            logger.warning(
+                f"Google Drive save returned no ID for pipeline '{pipeline_id}'; "
+                "falling back to Postgres report_logs."
+            )
 
     db = new_session()
     try:
